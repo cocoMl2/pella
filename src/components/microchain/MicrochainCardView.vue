@@ -23,7 +23,7 @@
     <q-space />
     <div>
       <div class='text-bold text-grey-9 text-right'>
-        {{ microchain.balance }} <span class='selector-item-currency-sub'>TLINERA</span>
+        0 <span class='selector-item-currency-sub'>TLINERA</span>
       </div>
       <div class='text-right'>
         $ 0 <span class='text-grey-6 selector-item-currency-sub'>USD</span>
@@ -50,6 +50,6 @@ const props = defineProps<Props>()
 const microchain = toRef(props, 'microchain')
 
 const microchainOwners = ref([] as db.MicrochainOwner[])
-const chainOwnerBalance = computed(() => microchainOwners.value.reduce((sum, a) => sum + a.balance, 0))
+const chainOwnerBalance = computed(() => microchainOwners.value.reduce((sum) => sum + 0, 0))
 
 </script>
