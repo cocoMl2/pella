@@ -4,7 +4,7 @@
       <q-icon name='bi-box-seam' size='16px' />
     </div>
     <div class='label-text-small page-item-x-margin-left'>
-      Swap and WTLINERA
+      Swap application and creation chain
     </div>
     <div class='word-break-all vertical-menus-margin extra-margin-bottom'>
       <div class='vertical-menus-margin text-grey-8 text-bold decorate-underline row flex items-center' :style='{ paddingBottom: "4px" }'>
@@ -46,122 +46,71 @@
       <p v-else class='vertical-items-margin text-grey-6'>
         {{ swapCreatorChain }}
       </p>
-      <div class='vertical-sections-margin text-grey-8 text-bold decorate-underline row flex items-center' :style='{ paddingBottom: "4px" }'>
-        WTLINERA application
-      </div>
-      <div class='vertical-menus-margin text-grey-8 row flex items-center' :style='{ paddingBottom: "4px" }'>
-        <div>Application ID</div>
-        <q-icon
-          v-if='editingWlineraApplication' name='bi-save' size='16px' class='page-item-x-margin-left cursor-pointer'
-          @click='onSaveWlineraApplicationId'
-        />
-        <q-icon
-          v-else name='bi-pencil-square' size='16px' class='page-item-x-margin-left cursor-pointer'
-          @click='editingWlineraApplication = true'
-        />
-      </div>
-      <q-input
-        v-model='wlineraApplicationId' v-if='editingWlineraApplication' autogrow hide-bottom-space
-        type='textarea' :style='{marginTop: "-10px"}'
+      <q-btn
+        flat class='btn btn-alt vertical-menus-margin full-width' label='Submit'
+        no-caps @click='onSubmit'
+        :disable='!swapApplicationId?.length || !swapCreatorChain?.length'
       />
-      <p v-else class='vertical-items-margin text-grey-6'>
-        {{ wlineraApplicationId }}
-      </p>
-      <div class='vertical-menus-margin text-grey-8 row flex items-center' :style='{ paddingBottom: "4px" }'>
-        <div>Creation chain</div>
-        <q-icon
-          v-if='editingWlineraCreatorChain' name='bi-save' size='16px' class='page-item-x-margin-left cursor-pointer'
-          @click='onSaveWlineraCreatorChain'
-        />
-        <q-icon
-          v-else name='bi-pencil-square' size='16px' class='page-item-x-margin-left cursor-pointer'
-          @click='editingWlineraCreatorChain = true'
-        />
-      </div>
-      <q-input
-        v-model='wlineraCreatorChain' v-if='editingWlineraCreatorChain' autogrow hide-bottom-space
-        type='textarea' :style='{marginTop: "-10px"}'
-      />
-      <p v-else class='vertical-items-margin text-grey-6'>
-        {{ wlineraCreatorChain }}
-      </p>
     </div>
   </div>
   <NamedApplicationBridge ref='namedApplicationBridge' v-model:named-applications='nameApplications' />
+  <RpcOperationBridge ref='rpcOperationBridge' />
 </template>
 
 <script setup lang='ts'>
 import { computed, ref, watch } from 'vue'
 import { localStore } from 'src/localstores'
 import { db } from 'src/model'
+import { dbWallet } from 'src/controller'
 
 import NamedApplicationBridge from '../bridge/db/NamedApplicationBridge.vue'
+import RpcOperationBridge from '../bridge/rpc/OperationBridge.vue'
+
+const rpcOperationBridge = ref<InstanceType<typeof RpcOperationBridge>>()
 
 const nameApplications = ref([] as db.NamedApplication[])
 
 const editingSwapApplication = ref(false)
 const editingSwapCreatorChain = ref(false)
-const editingWlineraApplication = ref(false)
-const editingWlineraCreatorChain = ref(false)
 
 const swapApplication = computed(() => nameApplications.value.find((el) => el.applicationType === db.ApplicationType.SWAP))
-const wlineraApplication = computed(() => nameApplications.value.find((el) => el.applicationType === db.ApplicationType.WLINERA))
 
 const swapApplicationId = ref(swapApplication.value?.applicationId)
 const swapCreatorChain = ref(swapApplication.value?.creatorChain)
-const wlineraApplicationId = ref(wlineraApplication.value?.applicationId)
-const wlineraCreatorChain = ref(wlineraApplication.value?.creatorChain)
 
 watch(swapApplication, () => {
   swapApplicationId.value = swapApplication.value?.applicationId
   swapCreatorChain.value = swapApplication.value?.creatorChain
 })
 
-watch(wlineraApplication, () => {
-  wlineraApplicationId.value = wlineraApplication.value?.applicationId
-  wlineraCreatorChain.value = wlineraApplication.value?.creatorChain
-})
-
 const namedApplicationBridge = ref<InstanceType<typeof NamedApplicationBridge>>()
 
-const onSaveSwapApplicationId = async () => {
+const onSaveSwapApplicationId = () => {
   if (!swapApplicationId.value?.length) return
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
-  await namedApplicationBridge.value?.updateNamedApplication({
-    ...swapApplication.value,
-    applicationId: swapApplicationId.value
-  } as db.NamedApplication)
   editingSwapApplication.value = false
 }
 
-const onSaveSwapCreatorChain = async () => {
-  if (!swapApplicationId.value?.length) return
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
-  await namedApplicationBridge.value?.updateNamedApplication({
-    ...swapApplication.value,
-    creatorChain: swapCreatorChain.value
-  } as db.NamedApplication)
+const onSaveSwapCreatorChain = () => {
+  if (!swapCreatorChain.value?.length) return
   editingSwapCreatorChain.value = false
 }
 
-const onSaveWlineraApplicationId = async () => {
-  if (!swapApplicationId.value?.length) return
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
-  await namedApplicationBridge.value?.updateNamedApplication({
-    ...wlineraApplication.value,
-    applicationId: wlineraApplicationId.value
-  } as db.NamedApplication)
-  editingWlineraApplication.value = false
-}
+const onSubmit = async () => {
+  if (!swapApplicationId.value?.length || !swapCreatorChain.value?.length) return
 
-const onSaveWlineraCreatorChain = async () => {
-  if (!swapApplicationId.value?.length) return
+  const microchains = await dbWallet.microchains.toArray()
+
+  for (const microchain of microchains) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
+    rpcOperationBridge.value?.requestApplication(microchain.microchain, swapApplicationId.value, swapCreatorChain.value, db.ApplicationType.SWAP)
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
   await namedApplicationBridge.value?.updateNamedApplication({
-    ...wlineraApplication.value,
-    creatorChain: wlineraCreatorChain.value
+    ...swapApplication.value,
+    applicationId: swapApplicationId.value,
+    creatorChain: swapCreatorChain.value
   } as db.NamedApplication)
-  editingWlineraCreatorChain.value = false
 }
 
 </script>
