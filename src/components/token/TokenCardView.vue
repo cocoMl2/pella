@@ -64,8 +64,8 @@ const selectedOwner = ref(undefined as unknown as db.Owner)
 const getBalance = async () => {
   if (!selectedOwner.value) return
   const balance = await dbBridge.Owner.ownerBalance(selectedOwner.value, token.value.id as number)
-  tokenBalance.value = balance?.tokenBalance || 0
-  usdBalance.value = balance?.usdBalance || 0
+  tokenBalance.value = balance?.tokenBalance
+  usdBalance.value = balance?.usdBalance
 }
 
 watch(selectedOwner, async () => {
