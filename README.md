@@ -1,6 +1,6 @@
 ![image](src/assets/CheCko.png)
 
-# Noesis
+# pella
 
 [![Test](https://github.com/respeer-ai/AutoUpdate/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/respeer-ai/AutoUpdate/actions/workflows/test.yml)
 
