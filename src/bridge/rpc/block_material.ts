@@ -17,11 +17,11 @@ export class BlockMaterial {
     const network = (await dbBridge.Network.selected()) as db.Network
     if (!network) return Promise.reject('Invalid network')
 
-    const applicationUrl = `http://${network?.host}:${network?.port}`
+    const rpcUrl = `http://${network?.host}:${network?.port}`
     return new Promise((resolve, reject) => {
       axios
         .post(
-          applicationUrl,
+          rpcUrl,
           {
             query: BLOCK_MATERIAL.loc?.source.body,
             variables: {
