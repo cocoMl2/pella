@@ -10,9 +10,6 @@
         <div class='text-bold text-brown-10' :style='{fontSize: "24px", margin: "24px 0 0 0"}'>
           Connect to CheCko
         </div>
-        <div class='text-brown-6' :style='{fontSize: "20px"}'>
-          Select account for connection
-        </div>
         <q-resize-observer @resize='onHeaderResize' />
       </div>
       <div
@@ -52,7 +49,7 @@
           </div>
           <div v-else :style='{width: "100%"}' class='row'>
             <q-space />
-            <div :style='{lineHeight: "24px"}'>
+            <div :style='{lineHeight: "36px"}'>
               No account available.
             </div>
             <q-btn
@@ -77,9 +74,6 @@
         <div class='text-bold text-brown-10' :style='{fontSize: "24px", margin: "24px 0 0 0"}'>
           Permissions
         </div>
-        <div class='text-brown-6' :style='{fontSize: "20px"}'>
-          Do you allow this application to do the following ?
-        </div>
         <q-resize-observer @resize='onHeaderResize' />
       </div>
       <div
@@ -95,10 +89,11 @@
             <q-checkbox
               v-model='allowCheckAccount'
               :style='{
-                padding: "24px",
                 width: "100%"
               }'
               class='cursor-pointer'
+              checked-icon='task_alt'
+              unchecked-icon='highlight_off'
             >
               <div :style='{margin: "0 0 0 16px"}' class='text-left'>
                 <div class='text-bold text-brown-10' :style='{fontSize: "18px"}'>
@@ -113,7 +108,37 @@
         </q-card>
       </div>
     </div>
-    <div>
+    <div
+      v-if='step === 3'
+      :style='{
+        height: "calc(100% - " + actionHeight + "px" + ")"
+      }'
+    >
+      <div>
+        <div class='text-bold text-brown-10' :style='{fontSize: "24px", margin: "24px 0 0 0"}'>
+          Authenticating
+        </div>
+        <q-resize-observer @resize='onHeaderResize' />
+      </div>
+      <div
+        :style='{
+          padding: "24px 0 36px 0",
+          borderRadius: "16px",
+          height: "calc(100% - " + headerHeight + "px" + ")"
+        }'
+        class='flex justify-center items-center'
+      >
+        <q-card :style='{height: "160px", width: "100%"}' flat>
+          <q-inner-loading
+            :showing='processing'
+            class='text-red-4'
+          >
+            <q-spinner-facebook size='80px' />
+          </q-inner-loading>
+        </q-card>
+      </div>
+    </div>
+    <div v-if='step < 3'>
       <div class='text-brown-6' :style='{fontSize: "16px"}'>
         Only approve trusted application
       </div>
@@ -128,6 +153,7 @@
           width: "100%"
         }'
         @click='onNextStepClick'
+        :disable='!forwadable()'
       />
       <q-btn
         flat
@@ -162,14 +188,19 @@ const step = ref(1)
 const allowCheckAccount = ref(false)
 const _popup = popup.usePopupStore()
 const respond = computed(() => _popup._popupRespond)
+const processing = ref(false)
 
 const onNextStepClick = () => {
   step.value += 1
   if (step.value === 3) {
-    void respond.value?.({
-      approved: true
-    } as commontypes.ConfirmationPopupResponse)
-    _popup.removeRequest(_popup.popupRequestId)
+    processing.value = true
+    setTimeout(() => {
+      processing.value = false
+      void respond.value?.({
+        approved: true
+      } as commontypes.ConfirmationPopupResponse)
+      _popup.removeRequest(_popup.popupRequestId)
+    }, 2000)
   }
 }
 
@@ -177,6 +208,17 @@ const onCancelClick = () => {
   void respond.value?.({
     approved: false
   } as commontypes.ConfirmationPopupResponse)
+  _popup.removeRequest(_popup.popupRequestId)
+}
+
+const forwadable = () => {
+  if (step.value === 1) {
+    return publicKey.value.length > 0
+  }
+  if (step.value === 2) {
+    return allowCheckAccount.value
+  }
+  return false
 }
 
 interface Size {
