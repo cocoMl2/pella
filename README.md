@@ -1,8 +1,8 @@
 ![image](src/assets/CheCko.png)
 
-### CheCko: Another browser wallet for Linera blockchain by ResPeer
+# AutoUpdate
 
-[![Test](https://github.com/respeer-ai/linera-wallet/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/respeer-ai/linera-wallet/actions/workflows/test.yml)
+[![Test](https://github.com/respeer-ai/AutoUpdate/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/respeer-ai/AutoUpdate/actions/workflows/test.yml)
 
 #### CheCko Wallet
 
