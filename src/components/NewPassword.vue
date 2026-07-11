@@ -1,5 +1,5 @@
 <template>
-  <div :style='{maxWidth: "600px"}'>
+  <div :style='{width: "100%"}'>
     <h5 class='text-brown-8' :style='{fontWeight: 600, margin: "16px"}'>
       Create Password
     </h5>

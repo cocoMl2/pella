@@ -1,5 +1,5 @@
 <template>
-  <div :style='{maxWidth: "600px"}'>
+  <div class='fill-parent'>
     <h5 class='text-brown-8 text-center' :style='{fontWeight: 600, margin: "16px"}'>
       Validate Account
     </h5>

@@ -8,33 +8,39 @@
       done-color='green-6'
       animated
       alternative-labels
+      :header-class='extensionMode ? "hide" : ""'
+      :class='[ extensionMode ? "stepper-expand" : "" ]'
+      :style='{width: "100%"}'
     >
       <q-step
         :name='1'
         title='Create Password'
         :done='step > 1'
       >
-        <NewPassword v-model:password='password' v-model:error='passwordError' />
+        <NewPassword v-if='!extensionMode' v-model:password='password' v-model:error='passwordError' />
+        <ExtensionNewPassword v-else v-model:password='password' v-model:error='passwordError' />
       </q-step>
       <q-step
         :name='2'
         title='Create Account'
         :done='step > 2'
       >
-        <InitializeAccount :password='password' />
+        <InitializeAccount v-if='!extensionMode' :password='password' />
+        <ExtensionInitializeAccount v-else :password='password' />
       </q-step>
       <q-step
         :name='3'
         title='Validate Account'
         :done='step > 3'
       >
-        <ValidateAccount v-model:error='accountError' v-model:public-key='publicKey' />
+        <ValidateAccount v-if='!extensionMode' v-model:error='accountError' v-model:public-key='publicKey' />
+        <ExtensionValidateAccount v-else v-model:password='password' v-model:error='passwordError' />
       </q-step>
     </q-stepper>
     <q-btn
       flat
       class='text-brown-10 bg-red-2'
-      :style='{borderRadius: "16px", width: "400px", margin: "16px 0 0 0"}'
+      :style='{borderRadius: "16px", width: "100%", margin: "32px 0 0 0"}'
       :label='btnText'
       :disable='!canGotoNext()'
       @click='onNextStepClick'
@@ -44,12 +50,15 @@
 
 <script setup lang='ts'>
 import { ref, computed } from 'vue'
-import { wallet, notify } from 'src/localstores'
+import { wallet, notify, oneshotsetting } from 'src/localstores'
 import { useRouter } from 'vue-router'
 
 import NewPassword from 'src/components/NewPassword.vue'
+import ExtensionNewPassword from 'src/components/extension/NewPassword.vue'
 import InitializeAccount from 'src/components/InitializeAccount.vue'
+import ExtensionInitializeAccount from 'src/components/extension/InitializeAccount.vue'
 import ValidateAccount from 'src/components/ValidateAccount.vue'
+import ExtensionValidateAccount from 'src/components/extension/ValidateAccount.vue'
 
 const step = ref(1)
 const password = ref('')
@@ -60,6 +69,8 @@ const publicKey = ref('')
 const _wallet = wallet.useWalletStore()
 const notification = notify.useNotificationStore()
 const router = useRouter()
+const setting = oneshotsetting.useSettingStore()
+const extensionMode = computed(() => setting.extensionMode)
 
 const canGotoNext = () => {
   switch (step.value) {
