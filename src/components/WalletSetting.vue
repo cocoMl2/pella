@@ -1,148 +1,144 @@
 <template>
-  <div class='row justify-center'>
-    <q-card
-      class='setting-container'
+  <q-card
+    :style='{
+      padding: "48px",
+      borderRadius: "16px",
+    }'
+  >
+    <div
+      class='text-brown-10'
       :style='{
-        padding: "48px",
-        borderRadius: "16px",
-        maxWidth: "736px",
+        margin: "0 0 16px 0",
+        fontSize: "20px",
+        opacity: 0.8,
+        width: "100%",
       }'
     >
-      <div
-        class='text-brown-10'
+      Faucet
+    </div>
+    <div class='row wrap'>
+      <q-select
+        dense
+        v-model='faucetSchema'
+        :options='constant.HTTPSchemas'
         :style='{
-          margin: "0 0 16px 0",
-          fontSize: "20px",
-          opacity: 0.8,
-          width: "100%",
+          height: "48px",
+          width: "140px",
         }'
-      >
-        Faucet
-      </div>
-      <div class='row wrap'>
-        <q-select
-          dense
-          v-model='faucetSchema'
-          :options='constant.HTTPSchemas'
-          :style='{
-            height: "48px",
-            width: "140px",
-          }'
-          label='Faucet HTTP Schema'
-        />
-        <q-select
-          dense
-          v-model='faucetWSSchema'
-          :options='constant.WSSchemas'
-          :style='{
-            height: "48px",
-            width: "140px",
-          }'
-          label='Faucet WS Schema'
-        />
-        <q-input
-          dense
-          v-model='faucetHost'
-          :style='{
-            height: "48px",
-            width: "280px",
-          }'
-          label='Faucet Host'
-        />
-        <q-input
-          dense
-          v-model='faucetPort'
-          :style='{
-            height: "48px",
-            width: "80px",
-          }'
-          label='Faucet Port'
-        />
-      </div>
-      <div :style='{ fontSize: "12px", opacity: 0.8 }'>
-        {{ constant.toUrl(faucetSchema, faucetHost, faucetPort) }}
-      </div>
-      <div
-        class='text-brown-10'
-        :style='{
-          margin: "16px 0 16px 0",
-          fontSize: "20px",
-          opacity: 0.8,
-          width: "100%",
-        }'
-      >
-        RPC
-      </div>
-      <div class='row'>
-        <q-select
-          dense
-          v-model='rpcSchema'
-          :options='constant.HTTPSchemas'
-          :style='{
-            height: "48px",
-            width: "140px",
-          }'
-          label='RPC HTTP Schema'
-        />
-        <q-select
-          dense
-          v-model='rpcWSSchema'
-          :options='constant.WSSchemas'
-          :style='{
-            height: "48px",
-            width: "140px",
-          }'
-          label='RPC WS Schema'
-        />
-        <q-input
-          dense
-          v-model='rpcHost'
-          :style='{
-            height: "48px",
-            width: "280px",
-          }'
-          label='RPC Host'
-        />
-        <q-input
-          dense
-          v-model='rpcPort'
-          :style='{
-            height: "48px",
-            width: "80px",
-          }'
-          label='RPC Port'
-        />
-      </div>
-      <div :style='{ fontSize: "12px", opacity: 0.8 }'>
-        {{ constant.toUrl(rpcSchema, rpcHost, rpcPort) }}
-      </div>
-      <q-btn
-        rounded
-        label='Save'
-        class='text-brown-10 bg-red-1'
-        :style='{
-          margin: "24px 0",
-          width: "100%",
-        }'
-        @click='onSaveClick'
+        label='Faucet HTTP Schema'
       />
-      <q-separator />
-      <div :style='{ margin: "32px 0 0 0" }'>
-        <OpenChain />
-      </div>
-      <div :style='{ margin: "8px 0" }'>
-        <CreateAccount />
-      </div>
-      <div :style='{ margin: "16px 0" }'>
-        <ExportAccounts />
-      </div>
-      <div :style='{ margin: "32px 0 0 0" }'>
-        <ClearAccounts />
-      </div><div :style='{ margin: "32px 0 0 0" }'>
-        <ClearPassword />
-      </div>
-    </q-card>
-  </div>
+      <q-select
+        dense
+        v-model='faucetWSSchema'
+        :options='constant.WSSchemas'
+        :style='{
+          height: "48px",
+          width: "140px",
+        }'
+        label='Faucet WS Schema'
+      />
+      <q-input
+        dense
+        v-model='faucetHost'
+        :style='{
+          height: "48px",
+          width: "280px",
+        }'
+        label='Faucet Host'
+      />
+      <q-input
+        dense
+        v-model='faucetPort'
+        :style='{
+          height: "48px",
+          width: "80px",
+        }'
+        label='Faucet Port'
+      />
+    </div>
+    <div :style='{ fontSize: "12px", opacity: 0.8 }'>
+      {{ constant.toUrl(faucetSchema, faucetHost, faucetPort) }}
+    </div>
+    <div
+      class='text-brown-10'
+      :style='{
+        margin: "16px 0 16px 0",
+        fontSize: "20px",
+        opacity: 0.8,
+        width: "100%",
+      }'
+    >
+      RPC
+    </div>
+    <div class='row'>
+      <q-select
+        dense
+        v-model='rpcSchema'
+        :options='constant.HTTPSchemas'
+        :style='{
+          height: "48px",
+          width: "140px",
+        }'
+        label='RPC HTTP Schema'
+      />
+      <q-select
+        dense
+        v-model='rpcWSSchema'
+        :options='constant.WSSchemas'
+        :style='{
+          height: "48px",
+          width: "140px",
+        }'
+        label='RPC WS Schema'
+      />
+      <q-input
+        dense
+        v-model='rpcHost'
+        :style='{
+          height: "48px",
+          width: "280px",
+        }'
+        label='RPC Host'
+      />
+      <q-input
+        dense
+        v-model='rpcPort'
+        :style='{
+          height: "48px",
+          width: "80px",
+        }'
+        label='RPC Port'
+      />
+    </div>
+    <div :style='{ fontSize: "12px", opacity: 0.8 }'>
+      {{ constant.toUrl(rpcSchema, rpcHost, rpcPort) }}
+    </div>
+    <q-btn
+      rounded
+      label='Save'
+      class='text-brown-10 bg-red-1'
+      :style='{
+        margin: "24px 0",
+        width: "100%",
+      }'
+      @click='onSaveClick'
+    />
+    <q-separator />
+    <div :style='{ margin: "32px 0 0 0" }'>
+      <OpenChain />
+    </div>
+    <div :style='{ margin: "8px 0" }'>
+      <CreateAccount />
+    </div>
+    <div :style='{ margin: "16px 0" }'>
+      <ExportAccounts />
+    </div>
+    <div :style='{ margin: "32px 0 0 0" }'>
+      <ClearAccounts />
+    </div><div :style='{ margin: "32px 0 0 0" }'>
+      <ClearPassword />
+    </div>
+  </q-card>
 </template>
 
 <script setup lang="ts">
@@ -192,9 +188,3 @@ const onSaveClick = () => {
   })
 }
 </script>
-<style scoped lang="sass">
-.setting-container
-  max-width: 736px
-  @media (max-width: $breakpoint-sm-max)
-    width: 100%
-</style>
