@@ -125,7 +125,7 @@
       <q-btn
         rounded
         label='Transfer'
-        class='text-brown-10 bg-red-1 form-width'
+        class='text-brown-10 bg-red-1 full-width'
         :style='{
           margin: "24px 0"
         }'
